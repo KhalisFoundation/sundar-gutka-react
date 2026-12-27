@@ -1,5 +1,6 @@
 // Autopilot: listens while a Bani is read or sung and keeps its current pangti on screen.
-// The follower is the desktop STTM engine's Bani follower, unchanged (engine/follower.js, a copy of its follower2.js). It
+// The follower is the desktop STTM engine's Bani follower, unchanged (engine/follower.js, a copy of its
+// follower2.js), and so is the way sound reaches the speech model (engine/stream.js). The follower
 // compares what it hears with the pangtis exactly as the database gives them and answers with a
 // row of this Bani; the reader only scrolls to that row. Nothing is written to the database, and
 // audio never leaves the phone.
@@ -11,41 +12,43 @@ import { activateKeepAwake, deactivateKeepAwake } from "@sayem314/react-native-k
 import { logError } from "@common";
 import autopilotText from "./autopilotText";
 
-// The STTM desktop speech model (int8), fetched once on first use, pinned by revision and size.
+// The STTM desktop speech model: Zipformer v1, streaming export (int8, Apache-2.0). Fetched once on first
+// use, pinned by revision, size and SHA-256.
 const MODEL_URL =
-  "https://huggingface.co/karansea/indicconformer-stt-pa-ctc-shabad-preview/resolve/5fd2e89e3a43d31f47b0fb55fdce5ed50a91283f/model.int8.onnx";
-const MODEL_BYTES = 184311219;
-const MODEL_SHA256 = "5f9e41d867dee2883796e290eef85abc11cbd32fe0f10c1f763a638d824634f9";
+  "https://huggingface.co/khalisfoundation/sttm-zipformer-v1-stream/resolve/7e5f1fe2fd8aa68a060419fd727ede1ca9988b2f/zipformer-v1-stream.int8.onnx";
+const MODEL_BYTES = 70623989;
+const MODEL_SHA256 = "7ba02d1b02f1b948603e203b7df2d611fb3e92e3fec5501e4f8f9e18fea525b4";
 // iOS: Caches, so it is never in the user's iCloud backup. Android: the app's own files (backup is off
 // there), which the system does not purge the way it clears caches on a full phone.
 const MODEL_DIR = Platform.OS === "ios" ? RNFS.CachesDirectoryPath : RNFS.DocumentDirectoryPath;
-const MODEL_PATH = `${MODEL_DIR}/autopilot-model.int8.onnx`;
+const MODEL_NAME = "autopilot-zipformer-v1-stream.int8.onnx"; // another model gets another name
+const MODEL_PATH = `${MODEL_DIR}/${MODEL_NAME}`;
 const SR = 16000;
 const MAX_BACKLOG = SR; // never fall more than 1 s behind the room
 const SILENT_S = 4; // this long with no sound at all: the microphone is off or blocked
 
-// Phone Paath profile: talk (English, announcements) heard as short Gurmukhi fragments must never move
-// the highlight. A window has to hear at least 7 letters and match at least 0.45 per letter to count:
-// 0 of 178 English windows pass (40 did before), Paath right-pangti time 98.7% -> 98.3%, lag unchanged.
-const PAATH = { minHyp: 7, minScore: 0.45 };
-
 let inferPromise = null; // the model session while Autopilot is on
 let download = null; // { promise, cancel, onProgress } while the model is downloading
 
-export const modelReady = async () =>
-  (await RNFS.exists(MODEL_PATH)) && (await RNFS.stat(MODEL_PATH)).size === MODEL_BYTES;
-
-const ensureModel = async (onProgress) => {
-  if (await modelReady()) return;
+// Is the model on the phone? If not, whatever an earlier try left goes: a model an older version of the
+// app used, and partial files of downloads the app or phone ended.
+export const modelReady = async () => {
+  if ((await RNFS.exists(MODEL_PATH)) && (await RNFS.stat(MODEL_PATH)).size === MODEL_BYTES) {
+    return true;
+  }
+  const files = await RNFS.readDir(MODEL_DIR).catch(() => []);
   if (!download) {
-    // Partial files of attempts the app or phone ended are cleared before a new one.
-    const old = await RNFS.readDir(MODEL_DIR).catch(() => []);
     await Promise.all(
-      old
-        .filter((f) => f.name.startsWith("autopilot-model") && f.name.endsWith(".part"))
+      files
+        .filter((f) => /^autopilot-.*\.onnx(\.\d+\.part)?$/.test(f.name))
         .map((f) => RNFS.unlink(f.path).catch(() => {}))
     );
   }
+  return false;
+};
+
+const ensureModel = async (onProgress) => {
+  if (await modelReady()) return;
   if (!download) {
     const tmp = `${MODEL_PATH}.${Date.now()}.part`; // each attempt its own file
     const job = RNFS.downloadFile({
@@ -250,9 +253,9 @@ const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
         if (!inferPromise) inferPromise = Infer.create(MODEL_PATH);
         const infer = await inferPromise.catch(async (e) => {
           inferPromise = null;
-          // A file that will not load is fetched again only if it is no longer the model (a load can
-          // also fail for want of memory, and the model must not then be downloaded on every tap).
-          if (!(await modelReady())) await RNFS.unlink(MODEL_PATH).catch(() => {});
+          // The file stays unless it is no longer the model (modelReady clears it then): a load can also
+          // fail for want of memory, and the model must not then be downloaded on every tap.
+          await modelReady();
           throw e;
         });
         const { lines, background } = await autopilotText(bani, length);
@@ -267,7 +270,6 @@ const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
           baniId: bani,
           background,
           inputSr: SR,
-          ...PAATH,
         });
         stopSource =
           __DEV__ && (await RNFS.exists(TEST_WAV)) ? playTestWav(onData) : startMic(onData);

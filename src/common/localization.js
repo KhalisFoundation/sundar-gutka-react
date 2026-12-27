@@ -26,7 +26,7 @@ const STRINGS = new LocalizedStrings({
     AUTOPILOT_MIC_OFF: "Microphone not available",
     AUTOPILOT_MIC_PERMISSION: "Microphone permission needed",
     AUTOPILOT_DOWNLOAD:
-      "Follows along as you read Paath and keeps your place. Made for Paath, not Kirtan. It needs a one-time 176 MB download (Wi-Fi recommended). Audio is never saved or sent anywhere.",
+      "Follows along as you read Paath and keeps your place. Made for Paath, not Kirtan. It needs a one-time 71 MB download (Wi-Fi recommended). Audio is never saved or sent anywhere.",
     bani_length: "Bani Length",
     bani_font_face: "Bani Font",
     bani_length_alert_1:
@@ -541,7 +541,7 @@ const STRINGS = new LocalizedStrings({
     AUTOPILOT_MIC_OFF: "माइक्रोफ़ोन उपलब्ध नहीं है",
     AUTOPILOT_MIC_PERMISSION: "माइक्रोफ़ोन की अनुमति चाहिए",
     AUTOPILOT_DOWNLOAD:
-      "पाठ करते समय साथ चलता है और आप जिस पंक्ति पर हैं, वह दिखाता रहता है। यह पाठ के लिए है, कीर्तन के लिए नहीं। इसके लिए एक बार 176 MB डाउनलोड चाहिए (Wi-Fi बेहतर)। आवाज़ न कभी सेव होती है, न कहीं भेजी जाती है।",
+      "पाठ करते समय साथ चलता है और आप जिस पंक्ति पर हैं, वह दिखाता रहता है। यह पाठ के लिए है, कीर्तन के लिए नहीं। इसके लिए एक बार 71 MB डाउनलोड चाहिए (Wi-Fi बेहतर)। आवाज़ न कभी सेव होती है, न कहीं भेजी जाती है।",
     bani_length: "बाणी लंबाई",
     bani_font_face: "बाणी फॉन्ट",
     bani_length_alert_1:
@@ -1058,7 +1058,7 @@ const STRINGS = new LocalizedStrings({
     AUTOPILOT_MIC_OFF: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਉਪਲਬਧ ਨਹੀਂ",
     AUTOPILOT_MIC_PERMISSION: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ",
     AUTOPILOT_DOWNLOAD:
-      "ਪਾਠ ਕਰਦਿਆਂ ਨਾਲ ਚੱਲਦਾ ਹੈ ਅਤੇ ਜਿਸ ਪੰਗਤੀ 'ਤੇ ਤੁਸੀਂ ਹੋ, ਉਹ ਦਿਖਾਉਂਦਾ ਰਹਿੰਦਾ ਹੈ। ਇਹ ਪਾਠ ਲਈ ਹੈ, ਕੀਰਤਨ ਲਈ ਨਹੀਂ। ਇਸ ਲਈ ਇੱਕ ਵਾਰ 176 MB ਡਾਊਨਲੋਡ ਚਾਹੀਦਾ ਹੈ (Wi-Fi ਬਿਹਤਰ)। ਆਵਾਜ਼ ਨਾ ਕਦੇ ਸੇਵ ਹੁੰਦੀ ਹੈ, ਨਾ ਕਿਤੇ ਭੇਜੀ ਜਾਂਦੀ ਹੈ।",
+      "ਪਾਠ ਕਰਦਿਆਂ ਨਾਲ ਚੱਲਦਾ ਹੈ ਅਤੇ ਜਿਸ ਪੰਗਤੀ 'ਤੇ ਤੁਸੀਂ ਹੋ, ਉਹ ਦਿਖਾਉਂਦਾ ਰਹਿੰਦਾ ਹੈ। ਇਹ ਪਾਠ ਲਈ ਹੈ, ਕੀਰਤਨ ਲਈ ਨਹੀਂ। ਇਸ ਲਈ ਇੱਕ ਵਾਰ 71 MB ਡਾਊਨਲੋਡ ਚਾਹੀਦਾ ਹੈ (Wi-Fi ਬਿਹਤਰ)। ਆਵਾਜ਼ ਨਾ ਕਦੇ ਸੇਵ ਹੁੰਦੀ ਹੈ, ਨਾ ਕਿਤੇ ਭੇਜੀ ਜਾਂਦੀ ਹੈ।",
     bani_length: "ਬਾਣੀ ਲੰਬਾਈ",
     bani_font_face: "ਬਾਣੀ ਫੋਂਟ",
     bani_length_alert_1:
@@ -1574,7 +1574,7 @@ const STRINGS = new LocalizedStrings({
     AUTOPILOT_MIC_OFF: "Micro indisponible",
     AUTOPILOT_MIC_PERMISSION: "Autorisation du micro requise",
     AUTOPILOT_DOWNLOAD:
-      "Suit votre lecture du Paath et garde votre place. Conçu pour le Paath, pas pour le Kirtan. Un téléchargement unique de 176 Mo est nécessaire (Wi-Fi recommandé). Le son n'est jamais conservé ni envoyé.",
+      "Suit votre lecture du Paath et garde votre place. Conçu pour le Paath, pas pour le Kirtan. Un téléchargement unique de 71 Mo est nécessaire (Wi-Fi recommandé). Le son n'est jamais conservé ni envoyé.",
     bani_length: "Longueur de Bani",
     bani_font_face: "Police de Bani",
     bani_length_alert_1:
@@ -2105,7 +2105,7 @@ const STRINGS = new LocalizedStrings({
     AUTOPILOT_MIC_OFF: "Microfono non disponibile",
     AUTOPILOT_MIC_PERMISSION: "Serve il permesso del microfono",
     AUTOPILOT_DOWNLOAD:
-      "Segue la lettura del Paath e tiene il segno. Pensato per il Paath, non per il Kirtan. Serve un download unico di 176 MB (consigliato il Wi-Fi). L'audio non viene mai salvato né inviato.",
+      "Segue la lettura del Paath e tiene il segno. Pensato per il Paath, non per il Kirtan. Serve un download unico di 71 MB (consigliato il Wi-Fi). L'audio non viene mai salvato né inviato.",
     bani_length: "Lunghezza delle Bani",
     bani_font_face: "Font delle Bani",
     bani_length_alert_1:
@@ -2629,7 +2629,7 @@ const STRINGS = new LocalizedStrings({
     AUTOPILOT_MIC_OFF: "Micrófono no disponible",
     AUTOPILOT_MIC_PERMISSION: "Se necesita permiso del micrófono",
     AUTOPILOT_DOWNLOAD:
-      "Sigue tu lectura del Paath y no pierde tu lugar. Hecho para el Paath, no para el Kirtan. Necesita una descarga única de 176 MB (se recomienda Wi-Fi). El audio nunca se guarda ni se envía.",
+      "Sigue tu lectura del Paath y no pierde tu lugar. Hecho para el Paath, no para el Kirtan. Necesita una descarga única de 71 MB (se recomienda Wi-Fi). El audio nunca se guarda ni se envía.",
     bani_length: "Largueza de las Bani",
     bani_font_face: "Fuente de las Bani",
     bani_length_alert_1:

@@ -1,7 +1,7 @@
 // Autopilot's on/off switch for the Reader: everything the Reader needs from Autopilot in one hook,
 // so the Reader itself only wires it up.
 //  - offered on phones with enough memory (the speech model takes about 250 MB while on)
-//  - the first time, asks before the one-time 176 MB download
+//  - the first time, asks before the one-time 71 MB download
 //  - turns off when the Reader is left or the app goes to the background
 //  - pauses the Reader's Auto Scroll while on
 //  - tells the reader's page which pangti to show
