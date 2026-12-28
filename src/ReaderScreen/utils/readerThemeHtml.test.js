@@ -2,6 +2,7 @@ import {
   ALL_THEMES as READER_THEMES,
   ALL_THEMES_BY_ID as READER_THEMES_BY_ID,
 } from "@theme/reader/__fixtures__/allThemes";
+import { contrastRatio, flattenColor, parseColor } from "@theme/reader/contrast";
 import defineReaderTheme from "@theme/reader/schema";
 import { createDiv, fontColorForReader, fontSizeForReader, loadHTML } from "./index";
 
@@ -103,6 +104,15 @@ describe("loadHTML publishes the reading theme", () => {
 
       it("tints the scrollbar rather than leaving it a fixed blue", () => {
         expect(out).toContain(`background: ${theme.scrollbar.thumb}`);
+      });
+
+      it("marks the next pangti in a clearly lighter step of the highlight", () => {
+        const ground = theme.background.color;
+        const seen = (color) => contrastRatio(flattenColor(color, ground), ground);
+        const next = out.match(/--highlight-next: (rgba\([^)]+\));/)[1];
+        expect(parseColor(next)).toEqual(parseColor(theme.highlight.color));
+        expect(seen(next)).toBeGreaterThan(1.02);
+        expect(seen(next)).toBeLessThan(seen(theme.highlight.color));
       });
 
       it("hands the injected script the theme's highlight and base", () => {

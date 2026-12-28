@@ -112,6 +112,38 @@ const clearAllHighlights = () => {
   }
 };
 
+// Autopilot does not scroll for a few seconds after the reader touches the page. Timed rather than taken
+// from isManuallyScrolling, which stays true if the end of a touch never reaches the page.
+let lastTouch = 0;
+
+// The Gurmukhi of one pangti: its own .pline inside a paragraph, else its line. Never the translations.
+const pangtiAt = (seq) =>
+  Number.isInteger(seq)
+    ? document.querySelector('.pline[data-pseq="' + seq + '"]') ||
+      document.querySelector('.text-item[data-sequence="' + seq + '"] .content-item[data-type="gurmukhi"]')
+    : null;
+
+const markOnly = (el, name) => {
+  document.querySelectorAll("." + name).forEach((e) => e !== el && e.classList.remove(name));
+  if (el) el.classList.add(name);
+};
+
+// Centre the pangti being read between the header and the bottom bar (the body's top margin and bottom
+// padding are the room those two take), moved up as far as needed to show the whole next pangti too, but
+// never so far that the start of the one being read leaves the screen. Its scroll must not toggle the
+// bars; like audio sync, it counts as reading.
+const showAutopilotRow = (now, next, behavior) => {
+  if (Date.now() - lastTouch <= 6000) return; // the reader is moving the page
+  const css = getComputedStyle(document.body);
+  const top = parseFloat(css.marginTop) || 0;
+  const bottom = window.innerHeight - (parseFloat(css.paddingBottom) || 0);
+  const rect = now.getBoundingClientRect();
+  const end = next ? Math.max(next.getBoundingClientRect().bottom, rect.bottom) : rect.bottom;
+  const by = Math.min(Math.max((rect.top + rect.bottom - top - bottom) / 2, end - bottom), rect.top - top);
+  syncScrollUntil = Date.now() + 2000;
+  window.scrollTo({ top: (window.scrollY || window.pageYOffset) + by, behavior: behavior });
+};
+
 const clearScrollTimeout=()=> {
   if (autoScrollTimeout != null) {
     clearTimeout(autoScrollTimeout);
@@ -420,6 +452,8 @@ const restoreAfterReflow = () => {
   syncScrollUntil = Date.now() + 700;
   restoreScrollUntil = Date.now() + 700;
   window.scrollTo(0, Math.max(documentTop - offset, 0));
+  const now = document.querySelector(".autopilot-now");
+  if (now) showAutopilotRow(now, document.querySelector(".autopilot-next"), "auto");
 };
 
 window.addEventListener(
@@ -505,6 +539,7 @@ ${listener}.addEventListener("touchstart", (e)=> {
 });
 ${listener}.addEventListener("touchmove", (e)=> {
   isManuallyScrolling = true;
+  lastTouch = Date.now();
   if (!tapMoved && e.touches && e.touches.length > 0) {
     const dx = Math.abs(e.touches[0].clientX - tapStartX);
     const dy = Math.abs(e.touches[0].clientY - tapStartY);
@@ -590,6 +625,16 @@ ${listener}.addEventListener(
         clearTimeout(highlightTimeout);
         highlightTimeout = null;
       }
+    }
+    if (message.hasOwnProperty("autopilot")) {
+      // Autopilot: mark the pangti being read and the next one, and keep both on screen, unless the
+      // reader moved the page in the last 6 s. null: take the marks away.
+      const row = message.autopilot || {};
+      const now = pangtiAt(row.seq);
+      const next = now && pangtiAt(row.next);
+      markOnly(now, "autopilot-now");
+      markOnly(next, "autopilot-next");
+      if (now) showAutopilotRow(now, next, "smooth");
     }
     if (message.hasOwnProperty("autoScroll")) {
       autoScrollSpeed = message.autoScroll;

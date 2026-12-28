@@ -1,4 +1,5 @@
 import { Image, Platform } from "react-native";
+import { parseAlpha, parseColor } from "@theme/reader/contrast";
 import { constant } from "@common";
 import script from "./gutkaScript";
 import { PAGE_TOP_MARGIN } from "./topLayout";
@@ -162,6 +163,12 @@ const borderCss = (border, groundColor) => {
     }`;
 };
 
+// The same colour at about half its strength: Autopilot's mark on the pangti that comes next.
+const lighter = (color) => {
+  const rgb = parseColor(color);
+  return rgb ? `rgba(${rgb.join(", ")}, ${(parseAlpha(color) * 0.55).toFixed(3)})` : "transparent";
+};
+
 // `readerTheme` is a resolved reading-theme record, not the app theme.
 // `pageTopMargin` is the body's top margin — see topLayout.js.
 const htmlTemplate = (
@@ -190,6 +197,7 @@ const htmlTemplate = (
       --transliteration: ${readerTheme.text.transliteration.color};
       --teeka: ${readerTheme.text.teeka.color};
       --highlight: ${readerTheme.highlight.color};
+      --highlight-next: ${lighter(readerTheme.highlight.color)};
       --vishraam-main: ${readerTheme.vishraam.main};
       --vishraam-yamki: ${readerTheme.vishraam.yamki};
       --vishraam-main-grad: ${readerTheme.vishraam.mainGradient ?? readerTheme.vishraam.main};
@@ -293,6 +301,17 @@ const htmlTemplate = (
     }
     .right{
       text-align:right
+    }
+    /* Autopilot: the pangti being read in the reading theme's highlight (as audio sync uses), the next
+       one in a lighter step of it. A pangti inside a paragraph is a span over several lines. */
+    .autopilot-now, .autopilot-next{
+      background: var(--highlight);
+      border-radius: 8px;
+      -webkit-box-decoration-break: clone;
+      transition: background 0.3s;
+    }
+    .autopilot-next{
+      background: var(--highlight-next);
     }
   </style>
   <script>${script(readerTheme)}</script>
