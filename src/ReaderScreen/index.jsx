@@ -170,7 +170,7 @@ const Reader = ({ navigation, route }) => {
     navigation,
     webViewRef,
     baniId: id,
-    isParagraphMode,
+    pageLoads: webViewLoadTick,
     off: isAudioFeatureOn && isAudio,
   });
 

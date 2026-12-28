@@ -1,5 +1,6 @@
 /* global BigInt */
 import RNFS from "react-native-fs";
+import { rowMarks } from "./autopilotText";
 import { Infer } from "./engine/infer";
 import pace from "./engine/pace";
 import VOCAB from "./engine/vocab";
@@ -15,7 +16,7 @@ jest.mock("react-native-fs", () => ({
 }));
 jest.mock("@common", () => ({ logError: jest.fn(), constant: {} }));
 jest.mock("@sayem314/react-native-keep-awake", () => ({}));
-jest.mock("./autopilotText", () => jest.fn());
+jest.mock("../database/connect", () => jest.fn());
 
 const MODEL = "autopilot-zipformer-v1-stream.int8.onnx";
 const onPhone = (sizes) => {
@@ -119,5 +120,20 @@ describe("the speech model's shim", () => {
     expect(settle(130)).toBe(0.5);
     expect(settle(200)).toBe(1);
     expect(settle(40)).toBe(0.25);
+  });
+});
+
+describe("the marks on the page", () => {
+  const line = (verseId, seq, text) => ({ verseId, seq, text });
+
+  it("pair each row with the one read after it: headings count, ornaments do not", () => {
+    // Placeholder letters, not Gurbani.
+    const lines = [line(11, 1, "ਕ"), line(12, 2, "❁"), line(13, 3, "ਖ"), line(14, 4, "ਗ")];
+    expect(rowMarks(lines)).toEqual({
+      11: { seq: 1, next: 3 },
+      12: { seq: 2, next: 3 },
+      13: { seq: 3, next: 4 },
+      14: { seq: 4, next: null },
+    });
   });
 });

@@ -376,3 +376,123 @@ describe("edge arrival", () => {
     expect(bars()).not.toContain("edge");
   });
 });
+
+// jsdom lays nothing out, so each pangti is given its place on the page (from, to, in px) and the page
+// scrolls for real: scrollTo moves what getBoundingClientRect answers. The room between the header (the
+// body's top margin, 50) and the bottom bar (its bottom padding, 100) is 50 to 700.
+describe("autopilot marks", () => {
+  let y;
+  let places;
+  const autopilot = (seq, next) => send({ autopilot: seq === null ? null : { seq, next } });
+  const at = (selector, from, to) => places.push([document.querySelector(selector), from, to]);
+  const pline = (seq) => document.querySelector(`.pline[data-pseq="${seq}"]`);
+  const marked = (name) => [...document.querySelectorAll(name)];
+  const touch = (type) => {
+    const e = new window.Event(type);
+    e.touches = [{ clientX: 0, clientY: 0 }];
+    window.dispatchEvent(e);
+  };
+  const seen = (el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return top >= 50 && bottom <= 700;
+  };
+
+  beforeEach(() => {
+    y = 0;
+    places = [];
+    jest.advanceTimersByTime(10000); // clear of a touch in an earlier test
+    jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function rect() {
+      const [, from, to] = places.find(([el]) => el === this) || [null, 0, 0];
+      return { top: from - y, bottom: to - y, height: to - from };
+    });
+    window.scrollTo = jest.fn(({ top }) => {
+      y = top;
+      window.scrollY = top;
+    });
+    window.scrollY = 0;
+    window.innerHeight = 800;
+    document.body.style.marginTop = "50px";
+    document.body.style.paddingBottom = "100px";
+  });
+  afterEach(() => {
+    send({ autopilot: null });
+    jest.restoreAllMocks();
+    document.body.removeAttribute("style");
+  });
+
+  const paragraph = () => {
+    document.body.innerHTML = PARAGRAPH_MODE_HTML;
+    at('.pline[data-pseq="1"]', 1000, 1060);
+    at('.pline[data-pseq="2"]', 1500, 1560);
+    at('.pline[data-pseq="3"]', 2000, 2060);
+  };
+
+  it("marks the pangti's Gurmukhi and the next one's, one line each", () => {
+    autopilot(101, 102);
+    expect(marked(".autopilot-now, .autopilot-next")).toHaveLength(0); // no such rows
+    autopilot(1, 2);
+    expect(marked(".autopilot-now")).toEqual([
+      document.getElementById("101").querySelector('[data-type="gurmukhi"]'),
+    ]);
+    expect(marked(".autopilot-next")).toEqual([
+      document.getElementById("102").querySelector('[data-type="gurmukhi"]'),
+    ]);
+  });
+
+  it("marks the pangti inside a paragraph, never the paragraph, and moves on by one", () => {
+    paragraph();
+    autopilot(1, 2);
+    autopilot(2, 3);
+    expect(marked(".autopilot-now")).toEqual([pline(2)]);
+    expect(marked(".autopilot-next")).toEqual([pline(3)]);
+  });
+
+  it("scrolls on every change inside one paragraph, with both pangtis on screen", () => {
+    paragraph();
+    autopilot(1, 2);
+    expect([pline(1), pline(2)].every(seen)).toBe(true);
+    autopilot(2, 3);
+    expect(window.scrollTo).toHaveBeenCalledTimes(2);
+    expect([pline(2), pline(3)].every(seen)).toBe(true);
+  });
+
+  it("keeps the start of the pangti being read on screen when both do not fit", () => {
+    document.body.innerHTML = PARAGRAPH_MODE_HTML;
+    at('.pline[data-pseq="1"]', 1000, 1500);
+    at('.pline[data-pseq="2"]', 1500, 2000);
+    autopilot(1, 2);
+    expect(pline(1).getBoundingClientRect().top).toBe(50);
+  });
+
+  it("marks nothing as next after the last pangti, and nothing at all when switched off", () => {
+    paragraph();
+    autopilot(3, null);
+    expect(marked(".autopilot-now")).toEqual([pline(3)]);
+    expect(marked(".autopilot-next")).toHaveLength(0);
+    autopilot(null);
+    expect(marked(".autopilot-now, .autopilot-next")).toHaveLength(0);
+  });
+
+  it("leaves the page alone for 6 s after a touch, then comes back at the next change", () => {
+    paragraph();
+    autopilot(1, 2);
+    touch("touchstart");
+    touch("touchmove"); // the end of this touch never reaches the page
+    y = 0;
+    window.scrollY = 0;
+    jest.advanceTimersByTime(3000);
+    autopilot(2, 3);
+    expect(y).toBe(0);
+    expect(marked(".autopilot-now")).toEqual([pline(2)]); // marked all the same
+    jest.advanceTimersByTime(3500);
+    autopilot(3, null);
+    expect(seen(pline(3))).toBe(true);
+    touch("touchend");
+  });
+
+  it("does not touch audio sync's own highlight", () => {
+    scrollToSequence(1);
+    send({ autopilot: null });
+    expect(enlargedNodes()).toHaveLength(1);
+  });
+});

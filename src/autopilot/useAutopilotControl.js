@@ -4,7 +4,7 @@
 //  - the first time, asks before the one-time 71 MB download
 //  - turns off when the Reader is left or the app goes to the background
 //  - pauses the Reader's Auto Scroll while on
-//  - tells the reader's page which pangti to show
+//  - tells the reader's page which pangti is being read and which comes next, again after a reload
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AppState, Linking } from "react-native";
 import DeviceInfo from "react-native-device-info";
@@ -15,8 +15,9 @@ import useAutopilot, { micAllowed, modelReady } from "./useAutopilot";
 // Phones sold with 3 GB report about 2.6-2.9 GB; tested on a 2.5 GB Android emulator.
 const MIN_MEMORY = 2.5e9;
 
+// `pageLoads`: goes up each time the page has loaded.
 // `off`: something else is driving the page (the audio player's sync scroll); Autopilot stands down.
-const useAutopilotControl = ({ navigation, webViewRef, baniId, isParagraphMode, off = false }) => {
+const useAutopilotControl = ({ navigation, webViewRef, baniId, pageLoads, off = false }) => {
   const baniLength = useSelector((state) => state.baniLength);
   const [on, setOn] = useState(false);
   const available = useMemo(() => DeviceInfo.getTotalMemorySync() >= MIN_MEMORY, []);
@@ -65,14 +66,21 @@ const useAutopilotControl = ({ navigation, webViewRef, baniId, isParagraphMode, 
   useEffect(() => {
     if (off) setOn(false);
   }, [off]);
+  const row = useRef(null); // the marks now on the page
   useEffect(() => {
-    // on: pause Auto Scroll; off: take the highlight away
-    post(on ? { autoScroll: 0 } : { autopilot: "" });
-  }, [on, post]);
+    // on: pause Auto Scroll; off: take the marks away
+    row.current = null;
+    post(on ? { autoScroll: 0 } : { autopilot: null });
+  }, [on, baniId, post]);
+  // Paragraph mode, font size and theme changes load the page again, without its marks.
+  useEffect(() => {
+    if (row.current) post({ autopilot: row.current });
+  }, [pageLoads, post]);
 
-  const { status, progress } = useAutopilot(on, baniId, baniLength, isParagraphMode, (id) =>
-    post({ autopilot: `${id}` })
-  );
+  const { status, progress } = useAutopilot(on, baniId, baniLength, (marks) => {
+    row.current = marks;
+    post({ autopilot: marks });
+  });
 
   return { on, toggle: available && !off ? toggle : null, status, progress };
 };

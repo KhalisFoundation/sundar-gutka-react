@@ -34,7 +34,7 @@ const autopilotText = async (baniId, length) => {
   const where = `${col} = 1 AND (MangalPosition IS NULL OR MangalPosition = 'current')`;
   const others = NITNEM.filter((b) => b !== baniId && !(SHARED[baniId] || []).includes(b));
   const lines = await query(
-    `SELECT ID, Paragraph, GurmukhiUni FROM mv_Banis_Shabad WHERE Bani = ? AND ${where} ORDER BY Seq ASC`,
+    `SELECT ID, Seq, Paragraph, GurmukhiUni FROM mv_Banis_Shabad WHERE Bani = ? AND ${where} ORDER BY Seq ASC`,
     [baniId]
   );
   const background = await query(
@@ -42,9 +42,30 @@ const autopilotText = async (baniId, length) => {
     []
   );
   return {
-    lines: lines.map((r) => ({ verseId: r.ID, paragraph: r.Paragraph, text: r.GurmukhiUni })),
+    lines: lines.map((r) => ({
+      verseId: r.ID,
+      seq: r.Seq,
+      paragraph: r.Paragraph,
+      text: r.GurmukhiUni,
+    })),
     background: background.map((r) => r.GurmukhiUni),
   };
+};
+
+// The marks for each row (by row ID): its own place in the Bani (Seq, which the page carries for every
+// pangti in both line and paragraph mode) and that of the row read after it. A heading is a row like any
+// other; a row that is only an ornament has nothing to read, so it is never the next one. The last row
+// has no next.
+const LETTER = /[\u0A05-\u0A39\u0A59-\u0A5E\u0A72-\u0A74]/;
+export const rowMarks = (lines) => {
+  const marks = {};
+  let next = null;
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const { verseId, seq, text } = lines[i];
+    marks[verseId] = { seq, next };
+    if (LETTER.test(text)) next = seq;
+  }
+  return marks;
 };
 
 export default autopilotText;

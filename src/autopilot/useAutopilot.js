@@ -10,7 +10,7 @@ import RNFS from "react-native-fs";
 import { useSelector } from "react-redux";
 import { activateKeepAwake, deactivateKeepAwake } from "@sayem314/react-native-keep-awake";
 import { logError } from "@common";
-import autopilotText from "./autopilotText";
+import autopilotText, { rowMarks } from "./autopilotText";
 
 // The STTM desktop speech model: Zipformer v1, streaming export (int8, Apache-2.0). Fetched once on first
 // use, pinned by revision, size and SHA-256.
@@ -156,10 +156,10 @@ const startMic = (onData) => {
   };
 };
 
-// on: Autopilot switched on for Bani `baniId`. onRow(id): show the reader item with this id (the
-// row, or in paragraph mode the paragraph that holds it).
+// on: Autopilot switched on for Bani `baniId`. onRow({ seq, next }): the row being read and the one
+// after it (null after the last), by their Seq.
 // Returns { status: 'off' | 'loading' | 'listening' | 'following' | 'mic' | 'error', progress }.
-const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
+const useAutopilot = (on, baniId, length, onRow) => {
   const [status, setStatus] = useState("off");
   const [progress, setProgress] = useState(0);
   const isScreenAwake = useSelector((state) => state.isScreenAwake);
@@ -186,7 +186,7 @@ const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
     let lastData = 0; // when audio last arrived (a phone call on iOS stops it altogether)
     let watchdog = null;
     let stopSource = null;
-    const shownAs = {}; // row id -> reader item id
+    let marks = {}; // row id -> { seq, next }
 
     const drainQueue = async () => {
       while (live && queue.length) {
@@ -199,7 +199,7 @@ const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
           if (live && r && r.verseIndex >= 0 && r.verseId !== shown) {
             shown = r.verseId;
             setStatus("following");
-            onRowRef.current(shownAs[r.verseId] || r.verseId);
+            onRowRef.current(marks[r.verseId]);
             if (__DEV__) {
               const row = `${heardS.toFixed(2)} ${r.verseId} ${follower.infer.lastMs}\n`;
               RNFS.appendFile(TEST_LOG, row).catch(() => {});
@@ -260,12 +260,7 @@ const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
         });
         const { lines, background } = await autopilotText(bani, length);
         if (!live) return;
-        let para = null;
-        let paraId = null;
-        lines.forEach((l) => {
-          if (l.paragraph !== para) [para, paraId] = [l.paragraph, l.verseId];
-          shownAs[l.verseId] = isParagraphMode ? paraId : l.verseId;
-        });
+        marks = rowMarks(lines);
         follower = new FollowerV2(infer, lines, {
           baniId: bani,
           background,
@@ -308,7 +303,7 @@ const useAutopilot = (on, baniId, length, isParagraphMode, onRow) => {
       }
       if (!awakeRef.current) deactivateKeepAwake(); // back to the user's setting
     };
-  }, [on, baniId, length, isParagraphMode]);
+  }, [on, baniId, length]);
 
   return { status, progress };
 };
