@@ -67,6 +67,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 12,
   },
+  greeting: {
+    fontSize: 18,
+  },
   date: {
     fontSize: 13,
     lineHeight: androidLineHeight(18),
@@ -109,6 +112,12 @@ const styles = StyleSheet.create({
   },
 });
 
+const greetingForHour = (hour) => {
+  if (hour < 12) return STRINGS.GREETING_MORNING;
+  if (hour < 17) return STRINGS.GREETING_AFTERNOON;
+  return STRINGS.GREETING_EVENING;
+};
+
 const DashboardHeader = ({
   onMenuPress = () => {},
   onClosePress = () => {},
@@ -117,9 +126,7 @@ const DashboardHeader = ({
   const { mutedText, theme, c, layout, palette } = useDashboardTheme();
   const { top: safeTop } = useSafeAreaInsets();
 
-  // Signed-in account, for the avatar only. The header deliberately shows no
-  // greeting — the Fateh is its title — so this changes the glyph inside the
-  // existing circle and nothing else.
+  // Signed-in account, for the avatar initial and personalized greeting.
   const authUser = useSelector((state) => state.auth.user);
   // The STATUS, not just the user: "unknown" (the Keychain read has not
   // resolved yet) has to stay distinguishable from "signedOut", or every cold
@@ -129,6 +136,9 @@ const DashboardHeader = ({
     .trim()
     .charAt(0)
     .toUpperCase();
+  const firstName = (authUser?.firstname || "").trim();
+  const lastName = (authUser?.lastname || "").trim();
+  const displayName = authStatus === "signedIn" ? firstName || lastName : "";
 
   // The Fateh is the header's TITLE, so it takes the headline colour the cards
   // use — the brand blue in light, white in dark. It was gold, which is this
@@ -165,25 +175,23 @@ const DashboardHeader = ({
     };
   }, []);
 
-  const dateLine = useMemo(() => {
-    const now = new Date();
-    return `${formatWeekdayLong(now)} · ${formatDayMonth(now)} · ${nanakLabel}`;
-    // STRINGS.getLanguage() so the weekday and month re-localise on a language
-    // switch, exactly as the sync label below does.
-  }, [nanakLabel, STRINGS.getLanguage()]);
-
-  // Diagnostic, for the cloud sync push (see services/dashboard/syncStatus).
-  //
-  // It used to show only a timestamp, so a device that had never pushed read
-  // "never" whether the push was skipped before it started or the server
-  // refused it — and those need opposite fixes. It now carries the reason.
-  // Live: re-renders the moment a push or pull is recorded, so a sync that
-  // completes while this screen is open is visible immediately. STRINGS is read
-  // during render, so a language switch relocalises it too.
-  const syncStatus = useSyncStatus();
-  // Ticks so the relative label stays true while the screen sits open; the sync
-  // store alone only fires when a push or pull is recorded.
+  // Live clock tick so the relative sync label, greeting, and date stay true
+  // while the screen sits open; the sync store alone only fires on push/pull.
   const now = useNowTick();
+  const currentDate = new Date(now);
+  const dayKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}-${currentDate.getDate()}`;
+  const greetingText = greetingForHour(currentDate.getHours());
+  const greetingLine = displayName ? `${greetingText}, ${displayName}` : greetingText;
+
+  const dateLine = useMemo(() => {
+    const d = new Date(now);
+    return `${formatWeekdayLong(d)} · ${formatDayMonth(d)} · ${nanakLabel}`;
+    // STRINGS.getLanguage() so the weekday and month re-localise on a language
+    // switch, and dayKey so midnight rollover updates the date line.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nanakLabel, dayKey, STRINGS.getLanguage()]);
+
+  const syncStatus = useSyncStatus();
   const syncLine = formatSyncLine({
     status: syncStatus,
     authStatus,
@@ -237,8 +245,14 @@ const DashboardHeader = ({
 
       <View style={styles.row}>
         <View style={styles.nameBlock}>
-          {/* No account system exists, so there is no name to greet. The Fateh
-              above stands in its place as the header's title. */}
+          <CustomText
+            style={[
+              styles.greeting,
+              { color: fatehColor, fontFamily: theme.typography.fonts.balooPaajiSemiBold },
+            ]}
+          >
+            {greetingLine}
+          </CustomText>
           {/* Gregorian + Nanakshahi date line. */}
           {/* Two lines: "Thursday · August 13, 2026 · 30 Sawan 557" does not fit
               on one at a raised text size, and a date clipped mid-month reads
