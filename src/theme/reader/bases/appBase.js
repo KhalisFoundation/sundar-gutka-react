@@ -13,16 +13,16 @@ import { light as lightColors, dark as darkColors } from "@theme/semanticColors"
 // the app palette was retuned, in the one place the difference is least
 // forgivable: the page scripture is read on.
 //
-// So the two bases are DERIVED. Every mapping below is the exact role the Reader
-// reads today, which means:
+// So the two bases are DERIVED from the same semantic roles the Reader uses.
+// Their editorial text hierarchy intentionally gives translations the app's
+// secondary text role rather than repeating Gurbani's primary ink, which means:
 //
-//   • "Follow app theme" (the default) resolves to a record whose every value is
-//     already what the Reader draws — the override is the identity, so an
-//     existing user sees no change at all. Not "looks the same"; the same value.
+//   • "Follow app theme" (the default) remains tied to the app's active palette;
+//     a palette retune reaches the Reader without copied hex values.
 //   • Pinning "Light" while the app is dark hands the Reader the app's LIGHT
 //     palette rather than an invented one, so it stays coherent with itself.
-//   • Retuning the app palette carries into the Reader automatically, exactly as
-//     it does now.
+//   • Gurbani, headings, translation and chrome each use their semantic role,
+//     preserving the intended reading hierarchy in either appearance.
 //
 // The four designed themes (Blue, Kesari, Puratan, White) are the opposite: they
 // declare their own literals and inherit only the structure from here.
@@ -174,7 +174,7 @@ const createAppBase = (c, mode) => ({
   text: {
     gurbani: { color: c.textPrimary, shadow: null },
     gurbaniHeading: { color: c.textBrand, shadow: null },
-    translation: { color: c.textPrimary },
+    translation: { color: c.textSecondary },
     transliteration: { color: c.textBrand },
     // Reserved — there is no teeka UI in v1, but a theme may already declare it.
     teeka: { color: c.textSecondary },
@@ -256,11 +256,9 @@ const createAppBase = (c, mode) => ({
     progressFill: withAlpha(c.accent, 0.5),
   },
 
-  // Identity by construction — see the note at the top of this file.
-  //
-  // `app` is the whole-app role override. For Light and Dark it is the app's
-  // own colour layer handed straight back, so ThemeProvider merging it changes
-  // nothing at all — which is what keeps those two byte-identical.
+  // `app` is the whole-app role override. For Light and Dark it hands the
+  // app's own colour layer straight back, so merging it leaves app screen
+  // colours unchanged.
   app: pick(c, APP_ROLES),
   audio: pick(c, AUDIO_ROLES),
   nav: pick(c, NAV_ROLES),

@@ -183,10 +183,9 @@ describe("defineReaderTheme", () => {
 // Resolution — which record a stored setting renders with, and the appearance
 // it pairs to — lives in resolve.test.js.
 
-// The load-bearing guarantee of the whole feature: an existing user who never
-// opens the new screen must see NO change. Not "looks the same" — the same
-// values, checked against the roles the Reader reads today.
-describe("Follow app theme is byte-identical to today's Reader", () => {
+// Light and Dark Reader bases stay derived from the app's semantic roles,
+// while the translation role intentionally uses secondary ink for hierarchy.
+describe("Follow app theme derives Reader colors from app semantic roles", () => {
   const cases = [
     ["light", lightBase, lightColors],
     ["dark", darkBase, darkColors],
@@ -199,9 +198,9 @@ describe("Follow app theme is byte-identical to today's Reader", () => {
         expect(base.chrome.headerBackground).toBe(c.backgroundAlt);
       });
 
-      it("reproduces fontColorForReader's role mapping", () => {
+      it("uses primary ink for Gurbani and secondary ink for translation", () => {
         expect(base.text.gurbani.color).toBe(c.textPrimary);
-        expect(base.text.translation.color).toBe(c.textPrimary);
+        expect(base.text.translation.color).toBe(c.textSecondary);
         expect(base.text.gurbaniHeading.color).toBe(c.textBrand);
         expect(base.text.transliteration.color).toBe(c.textBrand);
       });

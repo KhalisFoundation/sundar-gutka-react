@@ -247,18 +247,29 @@ export const loadHTML = (
     // app in agreement, exactly as before.
     const backColor = readerTheme.background.color;
     const content = shabad
-      .map((item) => {
+      .map((item, itemIndex) => {
         let textAlign = TEXT_ALIGN_BY_HEADER[item.header];
         if (textAlign === undefined) {
           textAlign = "right";
         }
+        const previousItem = shabad[itemIndex - 1];
+        const previousHadCompanion =
+          previousItem &&
+          ((isTransliteration && previousItem.translit) ||
+            (isEnglishTranslation && previousItem.englishTranslations) ||
+            (isPunjabiTranslation && previousItem.punjabiTranslations) ||
+            (isSpanishTranslation && previousItem.spanishTranslations));
+        const textItemClass =
+          item.header === 0 && previousHadCompanion
+            ? "text-item has-companion-before"
+            : "text-item";
         // Use pipe delimiters for easy CSS selector matching
         const paragraphId = item.sequences ? item.sequences[0] : item.sequence;
         const sequencesData = item.sequences
           ? ` data-sequences='|${item.sequences.join("|")}|'`
           : "";
         const sequenceData = ` data-sequence='${paragraphId}'`;
-        let contentHtml = `<div id="${item.id}" class='text-item'${sequenceData}${sequencesData}>`;
+        let contentHtml = `<div id="${item.id}" class='${textItemClass}'${sequenceData}${sequencesData}>`;
         contentHtml += createDiv(
           fontFace === constant.BALOO_PAAJI ? item.gurmukhiUni : item.gurmukhi,
           item.header,

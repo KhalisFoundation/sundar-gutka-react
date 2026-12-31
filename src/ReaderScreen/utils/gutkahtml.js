@@ -200,6 +200,8 @@ const htmlTemplate = (
       background-color: ${backColor};
       word-break: break-word;
       margin-top:${pageTopMargin}px;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
     }
     ${backgroundImageCss(readerTheme.background)}
     ${borderCss(readerTheme.border, backColor)}
@@ -260,6 +262,7 @@ const htmlTemplate = (
 
     .gurmukhi {
       padding: 0.2em;
+      line-height: 1.62;
       font-family: '${fontFace}', '${constant.GURBANI_AKHAR_HEAVY_TRUE}', '${
   constant.GURBANI_AKHAR_TRUE
 }', '${constant.GURBANI_AKHAR_THICK_TRUE}', '${constant.ANMOL_LIPI}';
@@ -284,6 +287,49 @@ const htmlTemplate = (
     }
     .pline.sync-enlarged {
       font-size: 125% !important;
+    }
+    .content-item[data-type="translation"] + .content-item[data-type="gurmukhi"],
+    .content-item[data-type="transliteration"] + .content-item[data-type="gurmukhi"],
+    .text-item.has-companion-before > .content-item[data-type="gurmukhi"] {
+      margin-top: 0.72em;
+    }
+    .content-item[data-type="transliteration"] {
+      line-height: 1.45;
+      opacity: 0.82;
+      padding-top: 0.08em;
+      padding-bottom: 0.16em;
+    }
+    .content-item[data-type="transliteration"]:not(.sync-enlarged) {
+      font-size: calc(var(--fs) * 0.84) !important;
+    }
+    .content-item[data-type="translation"] {
+      opacity: 0.86;
+    }
+    .content-item.translation[data-type="translation"] {
+      font-size: calc(var(--fs) * 0.86) !important;
+      line-height: 1.5;
+      font-style: italic;
+    }
+    .content-item.gurmukhi[data-type="translation"] {
+      font-size: calc(var(--fs) * 0.88) !important;
+      line-height: 1.58;
+      font-style: normal;
+    }
+    .content-item.left[data-type="translation"] {
+      border-left: 2px solid var(--gurbani-heading);
+      border-left-color: color-mix(in srgb, var(--gurbani-heading) 55%, transparent);
+      padding-left: 0.65em;
+      margin-left: 0.15em;
+      margin-top: 0.15em;
+    }
+    .content-item.left[data-type="translation"] + .content-item.left[data-type="translation"] {
+      margin-top: 0;
+      padding-top: 0.25em;
+    }
+    .content-item.center[data-type="translation"] {
+      padding-left: 0.9em;
+      padding-right: 0.9em;
+      margin-top: 0.18em;
     }
     .center{
       text-align:center
