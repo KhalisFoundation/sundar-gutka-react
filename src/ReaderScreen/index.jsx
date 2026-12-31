@@ -116,6 +116,7 @@ const Reader = ({ navigation, route }) => {
   const isPunjabiTranslation = useSelector((state) => state.isPunjabiTranslation);
   const isSpanishTranslation = useSelector((state) => state.isSpanishTranslation);
   const isParagraphMode = useSelector((state) => state.isParagraphMode);
+  const textAlignment = useSelector((state) => state.textAlignment || constant.LEFT);
   const isVishraam = useSelector((state) => state.isVishraam);
   const vishraamOption = useSelector((state) => state.vishraamOption);
   const savePosition = useSelector((state) => state.savePosition);
@@ -536,7 +537,8 @@ const Reader = ({ navigation, route }) => {
         isSpanishTranslation,
         readerTheme,
         isLarivaar,
-        pageTopMarginRef.current
+        pageTopMarginRef.current,
+        textAlignment
       ),
       baseUrl: Platform.OS === "ios" ? "./" : "",
     };
@@ -553,6 +555,7 @@ const Reader = ({ navigation, route }) => {
     isSpanishTranslation,
     readerTheme,
     isLarivaar,
+    textAlignment,
   ]);
 
   // Called by useBookmarks immediately before the jump is posted to the WebView.

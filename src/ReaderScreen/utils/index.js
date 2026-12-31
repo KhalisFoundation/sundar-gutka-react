@@ -25,7 +25,24 @@ const TYPE_TO_ROLE = {
 // lookup rather than `header === 1` so a header arriving as a string keys
 // exactly as it did when this was an object literal built per call.
 const GURMUKHI_HEADING_LEVELS = { 1: true };
-const TEXT_ALIGN_BY_HEADER = { 0: "left", 1: "center", 2: "center" };
+export const resolveTextAlign = (header, textAlignment) => {
+  if (header === 1 || header === 2) return "center";
+  if (header !== 0) return "right";
+
+  switch (
+    String(textAlignment ?? "")
+      .trim()
+      .toUpperCase()
+  ) {
+    case "CENTER":
+      return "center";
+    case "RIGHT":
+      return "right";
+    case "LEFT":
+    default:
+      return "left";
+  }
+};
 
 // The Gurmukhi fallback chain, built once, matching the one the stylesheet
 // gives `.gurmukhi`.
@@ -238,7 +255,8 @@ export const loadHTML = (
   isSpanishTranslation,
   readerTheme,
   isLarivaar,
-  pageTopMargin
+  pageTopMargin,
+  textAlignment
 ) => {
   try {
     // The reading theme's ground. Its light/dark records take this from
@@ -248,10 +266,7 @@ export const loadHTML = (
     const backColor = readerTheme.background.color;
     const content = shabad
       .map((item) => {
-        let textAlign = TEXT_ALIGN_BY_HEADER[item.header];
-        if (textAlign === undefined) {
-          textAlign = "right";
-        }
+        const textAlign = resolveTextAlign(item.header, textAlignment);
         // Use pipe delimiters for easy CSS selector matching
         const paragraphId = item.sequences ? item.sequences[0] : item.sequence;
         const sequencesData = item.sequences

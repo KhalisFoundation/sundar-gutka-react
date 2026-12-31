@@ -7,7 +7,7 @@ import PropTypes from "prop-types";
 import WebViewUnavailable from "@common/components/WebViewUnavailable";
 import useTokens from "@common/hooks/useTokens";
 import { useWebViewAvailable } from "@common/webViewAvailability";
-import { GradientDivider, SafeArea, StatusBarComponent, STRINGS } from "@common";
+import { constant, GradientDivider, SafeArea, StatusBarComponent, STRINGS } from "@common";
 import { ScreenHeader, Spinner, Text } from "../common/components/ui";
 import { loadHTML } from "../ReaderScreen/utils";
 import useFetchPothi from "./hooks/useFetchPothi";
@@ -36,6 +36,7 @@ const PothiReaderScreen = ({ navigation, route }) => {
   const isPunjabiTranslation = useSelector((state) => state.isPunjabiTranslation);
   const isSpanishTranslation = useSelector((state) => state.isSpanishTranslation);
   const isLarivaar = useSelector((state) => state.isLarivaar);
+  const textAlignment = useSelector((state) => state.textAlignment || constant.LEFT);
 
   const { shabad, isLoading } = useFetchPothi(baniIds);
   // See ReaderScreen: a WebView is mounted only once Android has said it can
@@ -59,7 +60,9 @@ const PothiReaderScreen = ({ navigation, route }) => {
         isPunjabiTranslation,
         isSpanishTranslation,
         readerTheme,
-        isLarivaar
+        isLarivaar,
+        undefined,
+        textAlignment
       ),
       baseUrl: Platform.OS === "ios" ? "./" : "",
     }),
@@ -73,6 +76,7 @@ const PothiReaderScreen = ({ navigation, route }) => {
       isSpanishTranslation,
       readerTheme,
       isLarivaar,
+      textAlignment,
     ]
   );
 

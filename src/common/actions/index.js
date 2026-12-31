@@ -137,6 +137,11 @@ export const setPadched = (value) => {
   return { type: actionTypes.SET_PADCHHED, value };
 };
 
+export const setTextAlignment = (value) => {
+  trackSettingEvent(constant.TEXT_ALIGNMENT, value);
+  return { type: actionTypes.SET_TEXT_ALIGNMENT, value };
+};
+
 export const toggleVishraam = (value) => {
   trackSettingEvent(constant.VISHRAAM, value);
   return { type: actionTypes.TOGGLE_VISHRAAM, value };

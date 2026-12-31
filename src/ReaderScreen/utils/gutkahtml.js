@@ -285,6 +285,9 @@ const htmlTemplate = (
     .pline.sync-enlarged {
       font-size: 125% !important;
     }
+    .pline {
+      text-align: inherit;
+    }
     .center{
       text-align:center
     }
