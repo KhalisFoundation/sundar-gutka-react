@@ -5,6 +5,7 @@ import {
   buildSyncPayload,
   diffSettings,
   emptySettingsSync,
+  normalizeTextAlignment,
   snapshotSettings,
   SYNCED_SETTINGS,
   SYNCED_SETTING_KEYS,
@@ -44,6 +45,14 @@ describe("SYNCED_SETTINGS", () => {
 });
 
 describe("snapshotSettings / diffSettings", () => {
+  it("includes and normalizes textAlignment for account sync", () => {
+    const snap = snapshotSettings(state({ textAlignment: "center" }));
+    expect(SYNCED_SETTINGS.textAlignment).toBe(actionTypes.SET_TEXT_ALIGNMENT);
+    expect(snap.textAlignment).toBe("CENTER");
+    expect(normalizeTextAlignment(undefined)).toBe("LEFT");
+    expect(normalizeTextAlignment("INVALID")).toBe("LEFT");
+  });
+
   it("snapshots only the synced keys", () => {
     const snap = snapshotSettings(state());
     expect(snap.fontSize).toBe("SMALL");
@@ -81,6 +90,20 @@ describe("buildSyncPayload", () => {
 
 describe("applySyncResult", () => {
   const server = (settings, syncedAt = 5000) => ({ settings, syncedAt });
+
+  it("round-trips textAlignment and rejects invalid remote values", () => {
+    const valid = applySyncResult(server({ textAlignment: { value: "RIGHT", updatedAt: 4000 } }), {
+      snapshot: state({ textAlignment: "LEFT" }),
+      meta: emptySettingsSync(),
+    });
+    expect(valid.actions).toEqual([{ type: actionTypes.SET_TEXT_ALIGNMENT, value: "RIGHT" }]);
+
+    const invalid = applySyncResult(
+      server({ textAlignment: { value: "INVALID", updatedAt: 4000 } }),
+      { snapshot: state({ textAlignment: "RIGHT" }), meta: emptySettingsSync() }
+    );
+    expect(invalid.actions).toEqual([{ type: actionTypes.SET_TEXT_ALIGNMENT, value: "LEFT" }]);
+  });
 
   it("adopts a newer server value as a raw dispatch and records the base", () => {
     const snapshot = snapshotSettings(state());

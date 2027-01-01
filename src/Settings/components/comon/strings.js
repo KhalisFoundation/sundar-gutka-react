@@ -42,6 +42,12 @@ export const getPadched = (strings) => [
   { key: "MAST_SABH_MAST", title: strings.mast_sabh_mast },
 ];
 
+export const getTextAlignments = (strings) => [
+  { key: "LEFT", title: strings.left },
+  { key: "CENTER", title: strings.center },
+  { key: "RIGHT", title: strings.right },
+];
+
 export const getTheme = (strings) => [
   { key: "Default", title: strings.default },
   { key: "Light", title: strings.light },

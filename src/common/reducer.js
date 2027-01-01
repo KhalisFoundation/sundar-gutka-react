@@ -138,6 +138,13 @@ const padched = createReducer(constant.SAT_SUBHAM_SAT, {
   [actionTypes.SET_PADCHHED]: (state, action) => action.value,
 });
 
+const textAlignment = createReducer(constant.LEFT, {
+  [actionTypes.SET_TEXT_ALIGNMENT]: (state, action) => {
+    const allowed = [constant.LEFT, constant.CENTER, constant.RIGHT];
+    return allowed.includes(action.value) ? action.value : constant.LEFT;
+  },
+});
+
 const isVishraam = createReducer(false, {
   [actionTypes.TOGGLE_VISHRAAM]: (state, action) => action.value,
 });
@@ -924,6 +931,7 @@ const appReducer = combineReducers({
   isLarivaarAssist,
   isParagraphMode,
   padched,
+  textAlignment,
   isVishraam,
   vishraamOption,
   vishraamSource,

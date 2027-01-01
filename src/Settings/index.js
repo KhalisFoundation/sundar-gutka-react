@@ -34,6 +34,7 @@ import ParagraphMode from "./components/paragraphMode";
 import RemindersComponent from "./components/reminders/reminders";
 import RevisitTutorial from "./components/revisitTutorial";
 import HideStatusBar from "./components/statusBar";
+import TextAlignment from "./components/textAlignment";
 import ThemeComponent from "./components/theme";
 import TranslationComponent from "./components/translation";
 import TransliterationComponent from "./components/transliteration";
@@ -98,6 +99,7 @@ const Settings = ({ navigation, route = undefined }) => {
 
           <SettingsSection title={DISPLAY_OPTIONS}>
             <FontSizeComponent />
+            <TextAlignment />
             <BaniFontFaceComponent />
             <LanguageComponent language={language} />
             <TransliterationComponent />

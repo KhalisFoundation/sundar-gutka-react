@@ -48,6 +48,7 @@ export const SYNCED_SETTINGS = Object.freeze({
   isLarivaarAssist: actionTypes.TOGGLE_LARIVAAR_ASSIST,
   isParagraphMode: actionTypes.TOGGLE_PARAGRAPH_MODE,
   padched: actionTypes.SET_PADCHHED,
+  textAlignment: actionTypes.SET_TEXT_ALIGNMENT,
   isVishraam: actionTypes.TOGGLE_VISHRAAM,
   vishraamOption: actionTypes.SET_VISHRAAM_OPTION,
   vishraamSource: actionTypes.SET_VISHRAAM_SOURCE,
@@ -62,11 +63,18 @@ export const SYNCED_SETTING_KEYS = Object.freeze(Object.keys(SYNCED_SETTINGS));
 
 export const emptySettingsSync = () => ({ clocks: {}, base: {}, lastSyncedAt: 0 });
 
+export const normalizeTextAlignment = (value) => {
+  const normalized = String(value ?? "")
+    .trim()
+    .toUpperCase();
+  return ["LEFT", "CENTER", "RIGHT"].includes(normalized) ? normalized : "LEFT";
+};
+
 /** The synced settings as the store holds them right now. */
 export const snapshotSettings = (state) => {
   const snap = {};
   SYNCED_SETTING_KEYS.forEach((key) => {
-    snap[key] = state[key];
+    snap[key] = key === "textAlignment" ? normalizeTextAlignment(state[key]) : state[key];
   });
   return snap;
 };
@@ -124,16 +132,18 @@ export const applySyncResult = (result, { snapshot, meta }) => {
   SYNCED_SETTING_KEYS.forEach((key) => {
     const remote = incoming[key];
     if (!remote || typeof remote.updatedAt !== "number") return;
+    const remoteValue =
+      key === "textAlignment" ? normalizeTextAlignment(remote.value) : remote.value;
     const seen = base[key] || 0;
     base[key] = Math.max(seen, remote.updatedAt);
     // Newer on the server than anything this device has sent or seen: adopt.
     // A local edit made after this device's last sync keeps its own clock and
     // wins if it is later; the next push carries it up.
     const localClock = clocks[key] || 0;
-    if (remote.updatedAt <= seen && sameValue(snapshot[key], remote.value)) return;
+    if (remote.updatedAt <= seen && sameValue(snapshot[key], remoteValue)) return;
     if (localClock > remote.updatedAt) return;
-    if (!sameValue(snapshot[key], remote.value)) {
-      actions.push({ type: SYNCED_SETTINGS[key], value: remote.value });
+    if (!sameValue(snapshot[key], remoteValue)) {
+      actions.push({ type: SYNCED_SETTINGS[key], value: remoteValue });
     }
     // The device now holds the server's copy; its own clock is spent.
     delete clocks[key];
