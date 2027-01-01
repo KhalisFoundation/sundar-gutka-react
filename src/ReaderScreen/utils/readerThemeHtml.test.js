@@ -114,12 +114,12 @@ describe("loadHTML publishes the reading theme", () => {
 });
 
 describe("optional treatments are emitted only when a theme asks for them", () => {
-  it("draws no frame, texture or line-height for light and dark", () => {
+  it("draws no frame or texture and keeps the base Gurmukhi line-height", () => {
     [light, dark].forEach((theme) => {
       const out = html(theme);
       expect(out).not.toContain("body::before");
       expect(out).not.toContain("body::after");
-      expect(out).not.toContain("line-height:");
+      expect(out).toContain("line-height: 1.62;");
     });
   });
 
